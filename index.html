@@ -30,7 +30,8 @@ td button{font-size:18px;background:none;border:none;cursor:pointer;min-width:36
 .cal .dow{text-align:center;font-size:13px;color:#666;padding:4px 0}
 .cal button{aspect-ratio:1;border:1px solid var(--line);background:#fff;font:inherit;font-size:16px;cursor:pointer;color:var(--ink);border-radius:2px;padding:0}
 .cal button.sun{color:var(--red)}
-.cal button.cand{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:bold}
+.cal button.weekend{background:#f3e2c7;border-color:#c9a86a;font-weight:bold;box-shadow:inset 0 0 0 2px #e8cf9f}
+.cal button.weekday{background:#e8e4dc;color:#aaa}
 .cal button.today{outline:2px solid var(--red);outline-offset:-2px}
 .cal button:disabled{opacity:.3;cursor:default}
 .plan{border:1px solid var(--line);padding:14px;margin:10px 0;background:#fff}
@@ -76,8 +77,8 @@ label{font-size:14px}
 <section id="schedule">
 <h2>日程調整</h2>
 <label>あなたの名前</label><input id="myName" placeholder="例：永吉">
-<h3>候補日を選ぶ</h3>
-<p class="small">カレンダーで候補にしたい日をタップしてください。もう一度タップすると外れます。</p>
+<h3>候補日は土日です</h3>
+<p class="small">光っている土日が候補日です。平日は選べません。矢印で月を変えると、その月の土日に切り替わります。</p>
 <div class="calHead">
 <button class="sub" onclick="moveMonth(-1)">← 前の月</button>
 <b id="calTitle"></b>
@@ -147,11 +148,15 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 });
 const DOW=["日","月","火","水","木","金","土"];
 let calCursor=new Date();calCursor.setDate(1);
-function moveMonth(n){calCursor.setMonth(calCursor.getMonth()+n);renderCalendar()}
+function moveMonth(n){calCursor.setMonth(calCursor.getMonth()+n);render()}
 function pad(n){return String(n).padStart(2,"0")}
 function dateStr(y,m,d){return y+"-"+pad(m+1)+"-"+pad(d)}
 function fmtDate(ds){const[y,m,d]=ds.split("-").map(Number);
  return m+"/"+d+"（"+DOW[new Date(y,m-1,d).getDay()]+"）"}
+function weekendDates(){const y=calCursor.getFullYear(),m=calCursor.getMonth();
+ const days=new Date(y,m+1,0).getDate();const out=[];
+ for(let d=1;d<=days;d++){const dow=new Date(y,m,d).getDay();
+  if(dow===0||dow===6)out.push(dateStr(y,m,d))}return out}
 function toggleDate(ds){
  if(S.dates.includes(ds))S.dates=S.dates.filter(d=>d!==ds);
  else{S.dates.push(ds);S.dates.sort()}
@@ -165,10 +170,9 @@ function renderCalendar(){
  let h=DOW.map((d,i)=>'<div class="dow"'+(i===0?' style="color:var(--red)"':"")+">"+d+"</div>").join("");
  for(let i=0;i<first;i++)h+="<div></div>";
  for(let d=1;d<=days;d++){const ds=dateStr(y,m,d);
-  const dow=new Date(y,m,d).getDay();
-  const cls=[S.dates.includes(ds)?"cand":"",dow===0?"sun":"",ds===todayStr?"today":""].join(" ").trim();
-  h+='<button class="'+cls+'" '+(ds<todayStr?"disabled":"")+
-   ' onclick="toggleDate(\''+ds+'\')">'+d+"</button>"}
+  const dow=new Date(y,m,d).getDay();const weekend=dow===0||dow===6;
+  const cls=[weekend?"weekend":"weekday",dow===0?"sun":"",ds===todayStr?"today":""].join(" ").trim();
+  h+='<button class="'+cls+'" disabled>'+d+"</button>"}
  document.getElementById("calendar").innerHTML=h;
 }
 function cycle(date){
@@ -244,16 +248,17 @@ function render(){
  const names=Object.keys(S.avail);
  const me=document.getElementById("myName").value.trim();
  const rows=[...new Set([me,...names].filter(Boolean))];
- let h="<table><tr><th>名前</th>"+S.dates.map(d=>"<th>"+fmtDate(d)+"</th>").join("")+"</tr>";
- if(!rows.length)h+='<tr><td colspan="'+(S.dates.length+1)+'">名前を入れてください</td></tr>';
- rows.forEach(n=>{h+="<tr><td>"+esc(n)+"</td>"+S.dates.map(d=>{
+ const cand=weekendDates();
+ let h="<table><tr><th>名前</th>"+cand.map(d=>"<th>"+fmtDate(d)+"</th>").join("")+"</tr>";
+ if(!rows.length)h+='<tr><td colspan="'+(cand.length+1)+'">名前を入れてください</td></tr>';
+ rows.forEach(n=>{h+="<tr><td>"+esc(n)+"</td>"+cand.map(d=>{
    const v=(S.avail[n]||{})[d]||"−";
    return n===me?'<td><button onclick="cycle(\''+d+'\')">'+v+"</button></td>"
                  :"<td>"+v+"</td>"}).join("")+"</tr>"});
- if(rows.length)h+="<tr><td>○の人数</td>"+S.dates.map(d=>
+ if(rows.length)h+="<tr><td>○の人数</td>"+cand.map(d=>
    "<td>"+rows.filter(n=>(S.avail[n]||{})[d]==="○").length+"人</td>").join("")+"</tr>";
  h+="</table>";
- document.getElementById("schedTable").innerHTML=S.dates.length?h:"<p>上のカレンダーで候補日を選んでください。</p>";
+ document.getElementById("schedTable").innerHTML=h;
  // plans
  const recent=recentTitles();
  document.getElementById("planList").innerHTML=S.plans.length?S.plans.map(p=>
