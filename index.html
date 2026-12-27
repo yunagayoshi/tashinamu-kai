@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>嗜む会 TASHINAMU KAI</title>
+<style>
+:root{--ink:#1a1a18;--red:#b13a2a;--navy:#274b63;--paper:#f7f2e9;--card:#fffdf8;--line:#d8cfc0}
+*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;background:var(--paper);color:var(--ink)}
+header{text-align:center;padding:28px 16px 8px}header img{max-width:min(680px,92vw);border-radius:4px}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px}
+nav button{font:inherit;padding:8px 16px;border:1px solid var(--ink);background:transparent;cursor:pointer;border-radius:2px}
+nav button.on{background:var(--ink);color:var(--paper)}
+main{max-width:860px;margin:0 auto;padding:8px 16px 60px}
+section{display:none;background:var(--card);border:1px solid var(--line);padding:24px;margin-bottom:20px}
+section.on{display:block}
+h2{border-left:6px solid var(--red);padding-left:12px;margin-top:0}
+h3{color:var(--navy)}
+input,textarea,select{font:inherit;padding:8px;border:1px solid var(--line);background:#fff;width:100%;margin:4px 0 12px}
+button.act{font:inherit;padding:10px 20px;background:var(--navy);color:#fff;border:none;cursor:pointer;border-radius:2px}
+button.sub{background:transparent;color:var(--ink);border:1px solid var(--ink);padding:6px 12px;font:inherit;cursor:pointer}
+table{border-collapse:collapse;width:100%;overflow-x:auto;display:block}
+th,td{border:1px solid var(--line);padding:8px;text-align:center;white-space:nowrap}
+td button{font-size:18px;background:none;border:none;cursor:pointer;min-width:36px}
+.plan{border:1px solid var(--line);padding:14px;margin:10px 0;background:#fff}
+.plan b{font-size:18px}.votes{color:var(--red);font-weight:bold}
+.deadline{background:#f3e9dc;padding:10px 14px;border-left:4px solid var(--navy);margin:10px 0}
+#wheelWrap{text-align:center}
+#wheel{transition:none}
+#result{font-size:26px;text-align:center;margin:16px 0;min-height:36px}
+.rec{border-bottom:1px solid var(--line);padding:12px 0}
+.small{font-size:13px;color:#666}
+label{font-size:14px}
+</style>
+</head>
+<body>
+<header><img src="logo.jpg" alt="嗜む会 TASHINAMU KAI"></header>
+<nav>
+<button data-t="about" class="on">嗜む会とは</button>
+<button data-t="schedule">日程調整</button>
+<button data-t="plans">企画と投票</button>
+<button data-t="roulette">ルーレット</button>
+<button data-t="detail">幹事の詳細</button>
+<button data-t="records">記録</button>
+<button data-t="settings">設定</button>
+</nav>
+<main>
+<section id="about" class="on">
+<h2>嗜む会とは</h2>
+<p>40代の知り合い同士で、月に一度、土曜日の朝に集まる会です。</p>
+<p>珈琲焙煎、読書、書道、茶道、俳句、ランニング。やってみたいけれど、一人ではなかなか手が出ない大人の趣味に、少しずつ挑戦します。</p>
+<p>目的は、これからの人生を楽しむために新しいことにチャレンジすること。テレビやSNSを見てだらだら過ごす時間から、主体的に楽しめる時間へ。</p>
+<h3>進め方</h3>
+<ol>
+<li>みんなが企画を1案ずつ持ち込む</li>
+<li>候補日に○△×を付けて日程を決める</li>
+<li>やりたい企画に1人1票を投票する（自分の企画にも投票できます）</li>
+<li>投票でマス目の大きさが変わるルーレットで決める</li>
+<li>決まった企画の持ち込み者が幹事になり、場所や持ち物を決める</li>
+</ol>
+<div class="deadline" id="deadlineBox"></div>
+</section>
+
+<section id="schedule">
+<h2>日程調整</h2>
+<label>あなたの名前</label><input id="myName" placeholder="例：永吉">
+<label>候補日を追加</label><input type="date" id="newDate">
+<button class="act" onclick="addDate()">候補日を追加</button>
+<p class="small">表の○△×を押すと切り替わります。名前を入れてから押してください。</p>
+<div id="schedTable"></div>
+</section>
+
+<section id="plans">
+<h2>企画と投票</h2>
+<label>企画名</label><input id="planTitle" placeholder="例：珈琲焙煎をやってみる">
+<label>持ち込み者</label><input id="planOwner" placeholder="名前">
+<label>ひとこと</label><textarea id="planMemo" rows="2" placeholder="どんなことをするか"></textarea>
+<button class="act" onclick="addPlan()">企画を登録</button>
+<h3>企画一覧（投票）</h3>
+<p class="small">投票は1人1票。名前を入れて「投票」を押してください。もう一度押すと投票先が変わります。</p>
+<div id="planList"></div>
+</section>
+
+<section id="roulette">
+<h2>ルーレット</h2>
+<p>投票が多い企画ほどマス目が大きくなります。最後は運に任せて決めましょう。</p>
+<div id="wheelWrap">
+<canvas id="wheel" width="420" height="420" style="max-width:92vw;height:auto"></canvas>
+<div id="result"></div>
+<button class="act" onclick="spin()">ルーレットを回す</button>
+</div>
+</section>
+
+<section id="detail">
+<h2>幹事の詳細</h2>
+<div id="winnerBox"><p>ルーレットで決まった企画がここに表示されます。</p></div>
+<label>開催日</label><input type="date" id="dDate">
+<label>場所</label><input id="dPlace" placeholder="例：○○カフェ、公民館、屋外など">
+<label>持ち物・参加費など</label><textarea id="dMemo" rows="3"></textarea>
+<button class="act" onclick="saveDetail()">詳細を保存</button>
+<button class="sub" onclick="finishEvent()">会が終わったら記録へ移す</button>
+</section>
+
+<section id="records">
+<h2>記録</h2>
+<div id="recList"></div>
+</section>
+
+<section id="settings">
+<h2>設定</h2>
+<label>企画登録の締切</label><input type="date" id="sPlanDeadline">
+<label>投票の締切</label><input type="date" id="sVoteDeadline">
+<label>やった企画の休み回数</label>
+<select id="sCooldown"><option value="1">1回休み</option><option value="2">2回休み</option></select>
+<button class="act" onclick="saveSettings()">設定を保存</button>
+<p class="small">データはこの端末のブラウザ（localStorage）に保存されます。複数人で共有するには、今後データベース連携が必要です（README参照）。</p>
+</section>
+</main>
+<script>
+const KEY="tashinamu-kai-v1";
+let S=JSON.parse(localStorage.getItem(KEY)||"null")||{dates:[],avail:{},plans:[],votes:{},winner:null,detail:{},records:[],settings:{cooldown:1}};
+function save(){localStorage.setItem(KEY,JSON.stringify(S));render()}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+ document.querySelectorAll("section").forEach(x=>x.classList.remove("on"));
+ document.getElementById(b.dataset.t).classList.add("on");drawWheel();
+});
+function addDate(){const v=document.getElementById("newDate").value;if(!v)return;
+ if(!S.dates.includes(v))S.dates.push(v);S.dates.sort();save()}
+function cycle(date){
+ const name=document.getElementById("myName").value.trim();if(!name){alert("名前を入れてください");return}
+ S.avail[name]=S.avail[name]||{};const cur=S.avail[name][date]||"";
+ S.avail[name][date]=cur===""?"○":cur==="○"?"△":cur==="△"?"×":"";save()}
+function addPlan(){const t=document.getElementById("planTitle").value.trim();
+ const o=document.getElementById("planOwner").value.trim();if(!t||!o){alert("企画名と持ち込み者を入れてください");return}
+ S.plans.push({id:Date.now(),title:t,owner:o,memo:document.getElementById("planMemo").value});
+ document.getElementById("planTitle").value="";document.getElementById("planMemo").value="";save()}
+function vote(id){const name=document.getElementById("myName").value.trim()||prompt("あなたの名前は？");
+ if(!name)return;document.getElementById("myName").value=name;S.votes[name]=id;save()}
+function voteCount(id){return Object.values(S.votes).filter(v=>v===id).length}
+function recentTitles(){const n=Number(S.settings.cooldown||1);
+ return S.records.slice(0,n).map(r=>r.title)}
+function eligiblePlans(){const recent=recentTitles();
+ const list=S.plans.filter(p=>!recent.includes(p.title));
+ return list.length?list:S.plans}
+const COLORS=["#b13a2a","#274b63","#1a1a18","#8a6d3b","#4a6b5a","#7a4a63","#a05a2c","#3b5a7a"];
+let rotation=0;
+function weights(){return eligiblePlans().map(p=>({p,w:1+voteCount(p.id)}))}
+function drawWheel(){
+ const c=document.getElementById("wheel");if(!c)return;const x=c.getContext("2d");
+ const items=weights();x.clearRect(0,0,420,420);
+ if(!items.length){x.font="18px serif";x.fillStyle="#666";x.textAlign="center";x.fillText("企画を登録してください",210,210);return}
+ const total=items.reduce((a,i)=>a+i.w,0);let a=rotation;
+ items.forEach((it,i)=>{const sweep=it.w/total*Math.PI*2;
+  x.beginPath();x.moveTo(210,210);x.arc(210,210,200,a,a+sweep);x.closePath();
+  x.fillStyle=COLORS[i%COLORS.length];x.fill();x.strokeStyle="#f7f2e9";x.lineWidth=3;x.stroke();
+  x.save();x.translate(210,210);x.rotate(a+sweep/2);x.textAlign="right";x.fillStyle="#fff";
+  x.font="bold 17px serif";x.fillText(it.p.title.slice(0,10),190,6);x.restore();a+=sweep});
+ x.beginPath();x.moveTo(210,2);x.lineTo(196,30);x.lineTo(224,30);x.closePath();x.fillStyle="#b13a2a";x.fill();
+ x.beginPath();x.arc(210,210,34,0,Math.PI*2);x.fillStyle="#f7f2e9";x.fill();
+ x.fillStyle="#1a1a18";x.font="bold 16px serif";x.textAlign="center";x.fillText("嗜む",210,216);
+}
+function spin(){
+ const items=weights();if(!items.length){alert("企画を登録してください");return}
+ const total=items.reduce((a,i)=>a+i.w,0);let r=Math.random()*total,picked=items[0];
+ for(const it of items){r-=it.w;if(r<=0){picked=it;break}}
+ // target: center of picked segment at pointer (top, -90deg)
+ let acc=0,center=0;for(const it of items){const sweep=it.w/total*Math.PI*2;
+  if(it===picked){center=acc+sweep/2;break}acc+=sweep}
+ const start=rotation;const target=-Math.PI/2-center+Math.PI*2*6;
+ const t0=performance.now(),dur=4500;
+ document.getElementById("result").textContent="回っています…";
+ function frame(t){const k=Math.min(1,(t-t0)/dur);const e=1-Math.pow(1-k,4);
+  rotation=start+(target-start)*e;drawWheel();
+  if(k<1)requestAnimationFrame(frame);
+  else{S.winner=picked.p;document.getElementById("result").textContent="決まりました：「"+picked.p.title+"」（幹事："+picked.p.owner+"さん）";save()}}
+ requestAnimationFrame(frame);
+}
+function saveDetail(){S.detail={date:document.getElementById("dDate").value,
+ place:document.getElementById("dPlace").value,memo:document.getElementById("dMemo").value};save();alert("保存しました")}
+function finishEvent(){
+ if(!S.winner){alert("先にルーレットで企画を決めてください");return}
+ const impression=prompt("一言感想は？")||"";
+ S.records.unshift({title:S.winner.title,owner:S.winner.owner,date:S.detail.date||"",
+  place:S.detail.place||"",impression});
+ S.plans=S.plans.filter(p=>p.id!==S.winner.id);S.votes={};S.winner=null;S.detail={};save();
+ alert("記録に移しました。次の企画を登録しましょう")}
+function saveSettings(){S.settings={planDeadline:document.getElementById("sPlanDeadline").value,
+ voteDeadline:document.getElementById("sVoteDeadline").value,
+ cooldown:Number(document.getElementById("sCooldown").value)};save();alert("保存しました")}
+function render(){
+ const st=S.settings||{};
+ document.getElementById("deadlineBox").innerHTML=
+  "<b>次回の締切</b><br>企画登録："+esc(st.planDeadline||"未設定")+"<br>投票："+esc(st.voteDeadline||"未設定");
+ document.getElementById("sPlanDeadline").value=st.planDeadline||"";
+ document.getElementById("sVoteDeadline").value=st.voteDeadline||"";
+ document.getElementById("sCooldown").value=String(st.cooldown||1);
+ // schedule
+ const names=Object.keys(S.avail);
+ let h="<table><tr><th>名前</th>"+S.dates.map(d=>"<th>"+esc(d)+"</th>").join("")+"</tr>";
+ const me=document.getElementById("myName").value.trim();
+ const rows=[...new Set([me,...names].filter(Boolean))];
+ if(!rows.length)rows.push("（名前を入れてください）");
+ rows.forEach(n=>{h+="<tr><td>"+esc(n)+"</td>"+S.dates.map(d=>{
+   const v=(S.avail[n]||{})[d]||"−";
+   return '<td><button onclick="cycle(\''+d+'\')">'+v+"</button></td>"}).join("")+"</tr>"});
+ h+="</table>";document.getElementById("schedTable").innerHTML=S.dates.length?h:"<p>候補日を追加してください。</p>";
+ // plans
+ const recent=recentTitles();
+ document.getElementById("planList").innerHTML=S.plans.length?S.plans.map(p=>
+  '<div class="plan"><b>'+esc(p.title)+"</b>（"+esc(p.owner)+"さん） "+
+  '<span class="votes">'+voteCount(p.id)+"票</span>"+
+  (recent.includes(p.title)?' <span class="small">※直近に実施のため今回のルーレット対象外</span>':"")+
+  "<br>"+esc(p.memo)+'<br><button class="sub" onclick="vote('+p.id+')">投票</button></div>').join("")
+  :"<p>まだ企画がありません。</p>";
+ // winner
+ document.getElementById("winnerBox").innerHTML=S.winner?
+  "<p>決まった企画：<b>"+esc(S.winner.title)+"</b><br>幹事："+esc(S.winner.owner)+"さん</p>"
+  :"<p>ルーレットで決まった企画がここに表示されます。</p>";
+ document.getElementById("dDate").value=(S.detail||{}).date||"";
+ document.getElementById("dPlace").value=(S.detail||{}).place||"";
+ document.getElementById("dMemo").value=(S.detail||{}).memo||"";
+ // records
+ document.getElementById("recList").innerHTML=S.records.length?S.records.map(r=>
+  '<div class="rec"><b>'+esc(r.title)+"</b>　幹事："+esc(r.owner)+"さん<br>"+
+  esc(r.date)+"　"+esc(r.place)+"<br>"+esc(r.impression)+"</div>").join("")
+  :"<p>まだ記録がありません。</p>";
+ drawWheel();
+}
+document.getElementById("myName").addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
