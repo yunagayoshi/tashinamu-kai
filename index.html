@@ -8,9 +8,11 @@
 :root{--ink:#1a1a18;--red:#b13a2a;--navy:#274b63;--paper:#f7f2e9;--card:#fffdf8;--line:#d8cfc0}
 *{box-sizing:border-box}body{margin:0;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;background:var(--paper);color:var(--ink)}
 header{text-align:center;padding:28px 16px 8px}header img{max-width:min(680px,92vw);border-radius:4px}
-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px}
-nav button{font:inherit;padding:8px 16px;border:1px solid var(--ink);background:transparent;cursor:pointer;border-radius:2px}
+button{color:var(--ink);-webkit-appearance:none;appearance:none}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:860px;margin:0 auto;padding:14px 16px}
+nav button{font:inherit;font-size:15px;width:100%;padding:12px 2px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;border-radius:2px;white-space:nowrap;text-align:center}
 nav button.on{background:var(--ink);color:var(--paper)}
+@media(max-width:560px){nav button{font-size:13px;padding:11px 0}}
 main{max-width:860px;margin:0 auto;padding:8px 16px 60px}
 section{display:none;background:var(--card);border:1px solid var(--line);padding:24px;margin-bottom:20px}
 section.on{display:block}
@@ -21,7 +23,16 @@ button.act{font:inherit;padding:10px 20px;background:var(--navy);color:#fff;bord
 button.sub{background:transparent;color:var(--ink);border:1px solid var(--ink);padding:6px 12px;font:inherit;cursor:pointer}
 table{border-collapse:collapse;width:100%;overflow-x:auto;display:block}
 th,td{border:1px solid var(--line);padding:8px;text-align:center;white-space:nowrap}
-td button{font-size:18px;background:none;border:none;cursor:pointer;min-width:36px}
+td button{font-size:18px;background:none;border:none;cursor:pointer;min-width:36px;color:var(--ink);font-family:inherit}
+.calHead{display:flex;align-items:center;justify-content:space-between;max-width:520px;margin:8px auto 4px}
+.calHead b{font-size:18px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:520px;margin:6px auto 16px}
+.cal .dow{text-align:center;font-size:13px;color:#666;padding:4px 0}
+.cal button{aspect-ratio:1;border:1px solid var(--line);background:#fff;font:inherit;font-size:16px;cursor:pointer;color:var(--ink);border-radius:2px;padding:0}
+.cal button.sun{color:var(--red)}
+.cal button.cand{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:bold}
+.cal button.today{outline:2px solid var(--red);outline-offset:-2px}
+.cal button:disabled{opacity:.3;cursor:default}
 .plan{border:1px solid var(--line);padding:14px;margin:10px 0;background:#fff}
 .plan b{font-size:18px}.votes{color:var(--red);font-weight:bold}
 .deadline{background:#f3e9dc;padding:10px 14px;border-left:4px solid var(--navy);margin:10px 0}
@@ -47,26 +58,34 @@ label{font-size:14px}
 <main>
 <section id="about" class="on">
 <h2>嗜む会とは</h2>
-<p>40代の知り合い同士で、月に一度、土曜日の朝に集まる会です。</p>
-<p>珈琲焙煎、読書、書道、茶道、俳句、ランニング。やってみたいけれど、一人ではなかなか手が出ない大人の趣味に、少しずつ挑戦します。</p>
-<p>目的は、これからの人生を楽しむために新しいことにチャレンジすること。テレビやSNSを見てだらだら過ごす時間から、主体的に楽しめる時間へ。</p>
-<h3>進め方</h3>
+<p>嗜む会は、40歳を過ぎた仲間同士で月に一度集まり、大人の趣味を少しずつ味わう会です。</p>
+<p>珈琲を焙煎する。本を読む。書に親しむ。お茶を点てる。俳句を詠む。朝の道を走る。やってみたいと思いながら、一人ではなかなか始められなかったこと。そんな「嗜み」を、仲間と一緒に、無理のないペースで体験していきます。</p>
+<p>上手になることが目的ではありません。知らなかった世界に触れ、自分の時間を自分の手で楽しむこと。忙しい日常のなかに、月に一度、心が少し豊かになる朝をつくること。それが嗜む会の願いです。</p>
+<h3>会の進め方</h3>
 <ol>
-<li>みんなが企画を1案ずつ持ち込む</li>
-<li>候補日に○△×を付けて日程を決める</li>
-<li>やりたい企画に1人1票を投票する（自分の企画にも投票できます）</li>
-<li>投票でマス目の大きさが変わるルーレットで決める</li>
-<li>決まった企画の持ち込み者が幹事になり、場所や持ち物を決める</li>
+<li>参加者それぞれが、やってみたい企画を1案ずつ持ち寄ります</li>
+<li>候補日に○△×を付けて、みんなが集まれる日を決めます</li>
+<li>やりたい企画に1人1票を投票します（自分の企画にも投票できます）</li>
+<li>投票でマス目の大きさが変わるルーレットを回し、最後は運に任せて決めます</li>
+<li>決まった企画の持ち寄り者が幹事となり、場所や持ち物をご案内します</li>
 </ol>
+<p>場所はカフェや公民館、ときには屋外など、その回ごとに変わります。どうぞ気軽にご参加ください。</p>
 <div class="deadline" id="deadlineBox"></div>
 </section>
 
 <section id="schedule">
 <h2>日程調整</h2>
 <label>あなたの名前</label><input id="myName" placeholder="例：永吉">
-<label>候補日を追加</label><input type="date" id="newDate">
-<button class="act" onclick="addDate()">候補日を追加</button>
-<p class="small">表の○△×を押すと切り替わります。名前を入れてから押してください。</p>
+<h3>候補日を選ぶ</h3>
+<p class="small">カレンダーで候補にしたい日をタップしてください。もう一度タップすると外れます。</p>
+<div class="calHead">
+<button class="sub" onclick="moveMonth(-1)">← 前の月</button>
+<b id="calTitle"></b>
+<button class="sub" onclick="moveMonth(1)">次の月 →</button>
+</div>
+<div class="cal" id="calendar"></div>
+<h3>参加できる日を答える</h3>
+<p class="small">候補日ごとに、あなたの行をタップして○（参加できる）・△（未定）・×（参加できない）を選んでください。</p>
 <div id="schedTable"></div>
 </section>
 
@@ -126,8 +145,32 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("section").forEach(x=>x.classList.remove("on"));
  document.getElementById(b.dataset.t).classList.add("on");drawWheel();
 });
-function addDate(){const v=document.getElementById("newDate").value;if(!v)return;
- if(!S.dates.includes(v))S.dates.push(v);S.dates.sort();save()}
+const DOW=["日","月","火","水","木","金","土"];
+let calCursor=new Date();calCursor.setDate(1);
+function moveMonth(n){calCursor.setMonth(calCursor.getMonth()+n);renderCalendar()}
+function pad(n){return String(n).padStart(2,"0")}
+function dateStr(y,m,d){return y+"-"+pad(m+1)+"-"+pad(d)}
+function fmtDate(ds){const[y,m,d]=ds.split("-").map(Number);
+ return m+"/"+d+"（"+DOW[new Date(y,m-1,d).getDay()]+"）"}
+function toggleDate(ds){
+ if(S.dates.includes(ds))S.dates=S.dates.filter(d=>d!==ds);
+ else{S.dates.push(ds);S.dates.sort()}
+ save()}
+function renderCalendar(){
+ const y=calCursor.getFullYear(),m=calCursor.getMonth();
+ document.getElementById("calTitle").textContent=y+"年"+(m+1)+"月";
+ const first=new Date(y,m,1).getDay();
+ const days=new Date(y,m+1,0).getDate();
+ const today=new Date();const todayStr=dateStr(today.getFullYear(),today.getMonth(),today.getDate());
+ let h=DOW.map((d,i)=>'<div class="dow"'+(i===0?' style="color:var(--red)"':"")+">"+d+"</div>").join("");
+ for(let i=0;i<first;i++)h+="<div></div>";
+ for(let d=1;d<=days;d++){const ds=dateStr(y,m,d);
+  const dow=new Date(y,m,d).getDay();
+  const cls=[S.dates.includes(ds)?"cand":"",dow===0?"sun":"",ds===todayStr?"today":""].join(" ").trim();
+  h+='<button class="'+cls+'" '+(ds<todayStr?"disabled":"")+
+   ' onclick="toggleDate(\''+ds+'\')">'+d+"</button>"}
+ document.getElementById("calendar").innerHTML=h;
+}
 function cycle(date){
  const name=document.getElementById("myName").value.trim();if(!name){alert("名前を入れてください");return}
  S.avail[name]=S.avail[name]||{};const cur=S.avail[name][date]||"";
@@ -197,15 +240,20 @@ function render(){
  document.getElementById("sVoteDeadline").value=st.voteDeadline||"";
  document.getElementById("sCooldown").value=String(st.cooldown||1);
  // schedule
+ renderCalendar();
  const names=Object.keys(S.avail);
- let h="<table><tr><th>名前</th>"+S.dates.map(d=>"<th>"+esc(d)+"</th>").join("")+"</tr>";
  const me=document.getElementById("myName").value.trim();
  const rows=[...new Set([me,...names].filter(Boolean))];
- if(!rows.length)rows.push("（名前を入れてください）");
+ let h="<table><tr><th>名前</th>"+S.dates.map(d=>"<th>"+fmtDate(d)+"</th>").join("")+"</tr>";
+ if(!rows.length)h+='<tr><td colspan="'+(S.dates.length+1)+'">名前を入れてください</td></tr>';
  rows.forEach(n=>{h+="<tr><td>"+esc(n)+"</td>"+S.dates.map(d=>{
    const v=(S.avail[n]||{})[d]||"−";
-   return '<td><button onclick="cycle(\''+d+'\')">'+v+"</button></td>"}).join("")+"</tr>"});
- h+="</table>";document.getElementById("schedTable").innerHTML=S.dates.length?h:"<p>候補日を追加してください。</p>";
+   return n===me?'<td><button onclick="cycle(\''+d+'\')">'+v+"</button></td>"
+                 :"<td>"+v+"</td>"}).join("")+"</tr>"});
+ if(rows.length)h+="<tr><td>○の人数</td>"+S.dates.map(d=>
+   "<td>"+rows.filter(n=>(S.avail[n]||{})[d]==="○").length+"人</td>").join("")+"</tr>";
+ h+="</table>";
+ document.getElementById("schedTable").innerHTML=S.dates.length?h:"<p>上のカレンダーで候補日を選んでください。</p>";
  // plans
  const recent=recentTitles();
  document.getElementById("planList").innerHTML=S.plans.length?S.plans.map(p=>
